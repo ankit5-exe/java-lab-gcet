@@ -1,23 +1,44 @@
-import java.util.InputMismatchException;
-import java.util.Scanner;
+import java.io.IOException;
 
-public class S4Q09 {
+class FileProcessor {
+    void process() throws IOException {
+        System.out.println("Processing file.");
+    }
+
+    void process(String filename) throws IOException {
+        System.out.println("Processing " + filename);
+        process();
+    }
+
+    void process(String filename, String mode) throws IOException {
+        System.out.println("Mode: " + mode);
+        process(filename);
+    }
+}
+
+class TextProcessor extends FileProcessor {
+    @Override
+    void process() {
+        System.out.println("Text file processed.");
+    }
+}
+
+class ImageProcessor extends FileProcessor {
+    @Override
+    void process() throws IOException {
+        System.out.println("Image file processed.");
+    }
+}
+
+public class S3Q09 {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        try {
-            System.out.print("Enter the numerator: ");
-            int numerator = scanner.nextInt();
-            System.out.print("Enter the denominator: ");
-            int denominator = scanner.nextInt();
-            int result = numerator / denominator;
-            System.out.println("Result: " + result);
-        } catch (ArithmeticException exception) {
-            System.out.println("Error: Cannot divide by zero.");
-        } catch (InputMismatchException exception) {
-            System.out.println("Error: Please enter numeric whole numbers.");
-        } finally {
-            System.out.println("Program Execution Completed");
-            scanner.close();
+        FileProcessor[] processors = { new TextProcessor(), new ImageProcessor() };
+        for (FileProcessor processor : processors) {
+            try {
+                processor.process("sample.dat", "normal");
+            } catch (IOException e) {
+                System.out.println("Could not process file: " + e.getMessage());
+            }
         }
     }
 }
