@@ -1,37 +1,99 @@
-class BankAccount8 {
-    private String accountNumber;
-    private double balance;
+abstract class Shape {
+    abstract double area();
 
-    public BankAccount8(String accountNumber, double balance) {
-        this.accountNumber = accountNumber;
-        this.balance = balance;
+    abstract double perimeter();
+
+    boolean compareArea(Shape other) {
+        return area() > other.area();
     }
 
-    public void withdraw(double amount) throws Exception {
-        if (amount <= 0) {
-            throw new Exception("Withdrawal amount must be greater than zero.");
-        }
-        if (amount > balance) {
-            throw new Exception("Insufficient balance in account " + accountNumber + ".");
-        }
-        balance -= amount;
-        System.out.printf("Withdrawal successful. Remaining balance: %.2f%n", balance);
+    boolean compareArea(double numericArea) {
+        return area() > numericArea;
     }
 }
 
-public class S4Q08 {
+class Circle extends Shape {
+    private double radius;
+
+    Circle(double radius) {
+        this.radius = radius;
+    }
+
+    Circle(double diameter, boolean useDiameter) {
+        this.radius = useDiameter ? diameter / 2 : diameter;
+    }
+
+    @Override
+    double area() {
+        return Math.PI * radius * radius;
+    }
+
+    @Override
+    double perimeter() {
+        return 2 * Math.PI * radius;
+    }
+}
+
+class Rectangle extends Shape {
+    private double length, width;
+
+    Rectangle(double length, double width) {
+        this.length = length;
+        this.width = width;
+    }
+
+    Rectangle(double side) {
+        this(side, side);
+    }
+
+    @Override
+    double area() {
+        return length * width;
+    }
+
+    @Override
+    double perimeter() {
+        return 2 * (length + width);
+    }
+}
+
+class Triangle extends Shape {
+    private double a, b, c;
+
+    Triangle(double a, double b, double c) {
+        this.a = a;
+        this.b = b;
+        this.c = c;
+    }
+
+    @Override
+    double area() {
+        double s = perimeter() / 2;
+        return Math.sqrt(s * (s - a) * (s - b) * (s - c));
+    }
+
+    @Override
+    double perimeter() {
+        return a + b + c;
+    }
+}
+
+public class S3Q08 {
     public static void main(String[] args) {
-        BankAccount8 account = new BankAccount8("AC1001", 5000);
-        double[] amounts = {1200, 6000, 0};
-        for (double amount : amounts) {
-            try {
-                System.out.printf("Attempting withdrawal: %.2f%n", amount);
-                account.withdraw(amount);
-            } catch (Exception exception) {
-                System.out.println("Error: " + exception.getMessage());
-            } finally {
-                System.out.println("Withdrawal attempt completed.");
+        Shape[] shapes = { new Circle(3), new Rectangle(4, 6), new Triangle(3, 4, 5) };
+        for (int i = 0; i < shapes.length - 1; i++) {
+            for (int j = i + 1; j < shapes.length; j++) {
+                if (shapes[i].area() < shapes[j].area()) {
+                    Shape temp = shapes[i];
+                    shapes[i] = shapes[j];
+                    shapes[j] = temp;
+                }
             }
         }
+        for (Shape shape : shapes)
+            System.out.println(
+                    shape.getClass().getSimpleName() + " area: " + shape.area() + ", perimeter: " + shape.perimeter());
+        System.out.println("First shape has larger area than second: " + shapes[0].compareArea(shapes[1]));
+        System.out.println("First shape area exceeds 20: " + shapes[0].compareArea(20));
     }
 }
