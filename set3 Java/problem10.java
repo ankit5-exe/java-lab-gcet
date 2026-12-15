@@ -1,45 +1,43 @@
-import java.util.InputMismatchException;
-import java.util.Scanner;
+import java.io.IOException;
 
-class InvalidAgeException extends Exception {
-    public InvalidAgeException(String message) {
-        super(message);
+class FileProcessor {
+    void process() throws IOException {
+        System.out.println("Processing file.");
+    }
+
+    void process(String filename) throws IOException {
+        System.out.println("Processing " + filename);
+        process();
+    }
+
+    void process(String filename, String mode) throws IOException {
+        System.out.println("Mode: " + mode);
+        process(filename);
     }
 }
 
-class Student10 {
-    private String name;
-    private int age;
-
-    public Student10(String name, int age) {
-        this.name = name;
-        this.age = age;
-    }
-
-    public void checkEligibility() throws InvalidAgeException {
-        if (age < 18) {
-            throw new InvalidAgeException(name + " must be at least 18 years old.");
-        }
-        System.out.println("Student is Eligible");
+class TextProcessor extends FileProcessor {
+    @Override
+    void process() {
+        System.out.println("Text file processed.");
     }
 }
 
-public class S4Q10 {
+class ImageProcessor extends FileProcessor {
+    @Override
+    void process() throws IOException {
+        System.out.println("Image file processed.");
+    }
+}
+
+public class S3Q09 {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        try {
-            System.out.print("Enter student name: ");
-            String name = scanner.nextLine();
-            System.out.print("Enter student age: ");
-            int age = scanner.nextInt();
-            Student10 student = new Student10(name, age);
-            student.checkEligibility();
-        } catch (InvalidAgeException exception) {
-            System.out.println("Ineligible: " + exception.getMessage());
-        } catch (InputMismatchException exception) {
-            System.out.println("Error: Please enter age as a whole number.");
-        } finally {
-            scanner.close();
+        FileProcessor[] processors = { new TextProcessor(), new ImageProcessor() };
+        for (FileProcessor processor : processors) {
+            try {
+                processor.process("sample.dat", "normal");
+            } catch (IOException e) {
+                System.out.println("Could not process file: " + e.getMessage());
+            }
         }
     }
-}
